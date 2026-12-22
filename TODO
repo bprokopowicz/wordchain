@@ -118,3 +118,4 @@ The JS download failure has strange aspects.
   - They are in the green "waiting" phase, but if you look at the "Headers" tab in WebInspector,
     you will see there are no requests made for those pages.
   - And the web server doesn't show any request.
+
