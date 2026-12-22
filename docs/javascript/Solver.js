@@ -18,11 +18,18 @@ class Solver {
         const CL = "Solver.solve";
         COV(0, CL);
         Const.GL_DEBUG && Solver.logger.logDebug("solve:", fromWord, toWord, "solver");
+        const startSolveTime = Date.now();
         fromWord = fromWord.toUpperCase();
         toWord = toWord.toUpperCase();
         let startingSolution = Solution.newEmptySolution(fromWord, toWord);
-        let result =  Solver.finish(dictionary, startingSolution);
-        Const.GL_DEBUG && Solver.logger.logDebug("solve() finished:", "solver");
+
+        // use a temp dictionary which can be depleted as it is searched
+        let workingDict = dictionary.copy();  // takes less than 1 ms.
+
+        let result =  Solver.finish(workingDict, startingSolution);
+        const endSolveTime = Date.now();
+        Const.GL_DEBUG && Solver.logger.logDebug("solve() finished in:", 
+                endSolveTime - startSolveTime, "solver");
 
         return result;
     }
@@ -40,8 +47,6 @@ class Solver {
         let workingSolutions = [];
         workingSolutions.push(startingSolution);
 
-        // use a temp dictionary which can be depleted as it is searched
-        let workingDict = dictionary.copy();
         let solution = null;
         let longestSolution = 0;
         let loopCount = 0;
@@ -53,10 +58,10 @@ class Solver {
 
             // Find all possible "next words" from the last word in the solution so far.
             let lastWord  = solution.getLastWord();
-            let nextWords = workingDict.findNextWords(lastWord);
+            let nextWords = dictionary.findNextWords(lastWord);
 
             for (let word of nextWords) {
-                workingDict.removeWord(word);
+                dictionary.removeWord(word);
                 let newWorkingSolution = solution.copy().addWord(word);
                 Const.GL_DEBUG && Solver.logger.logDebug("   checking ", newWorkingSolution, "solver-details");
                 if (newWorkingSolution.isSolved()) {

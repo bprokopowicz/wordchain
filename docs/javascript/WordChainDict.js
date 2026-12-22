@@ -34,6 +34,7 @@ class WordChainDict extends BaseLogger {
             this.shuffleArray(wordList);
             this.wordSet = new Set(wordList.map((x)=>x.toUpperCase()));
         }
+        this.cachedNextWords = new Map();
         COV(3, CL);
 
         Const.GL_DEBUG && this.logDebug("Dictionary has", this.getSize(), " words.", "dictionary");
@@ -97,6 +98,17 @@ class WordChainDict extends BaseLogger {
     findNextWords(word) {
         const CL = "WordChainDict.findNextWords";
         COV(0, CL);
+        nextWords = this.cachedNextWords.get(word);
+        if (nextWords) {
+            // we have the next words already cached.  But some of them may no longer be in the dictionary,
+            // because they have been used.  TODO: how are we handling dead-ends and backing up?  Is it possible
+            // for the user to play a word B from A whose only next word is back to A?  If so, we need to allow
+            // them to do this.  But I think it may be impossible.  Changing the 3rd letter to the wrong letter can
+            // always be followed with the right 3rd letter.  So with letter change, a dead-end is impossible.
+            // with adding a letter, though, it might be necessary to delete the letter and re-add the correct letter.
+            // In this case, we don't want to deleted the original word.
+            // NOTE if we don't remove words from the dictionary, we will always have loops.  
+        }
         let adders       = this.findAdderWords(word);
         let removers     = this.findRemoverWords(word);
         let replacements = this.findReplacementWords(word);

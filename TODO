@@ -1,7 +1,15 @@
 Near Term Work
 ==============
 
+testing improvements
+---------------
+For all daily games, just test the solution directly, without creating
+a game state.  Should be much faster and can run every time.
+
+Move the Local Storage editor to the bottom of the test page
+
 Add instructions for manual deployment.
+------------
     delete everything in public_html at hostinger using file manager
     build.sh -d to build locally for release.  Check out the new prod branch
     using file manager, upload into public_html/
@@ -11,8 +19,11 @@ Add instructions for manual deployment.
         all top-level files 
 
 REDOCUMENT HOSTINGER - the instructions are out of date.
+------------
 
-1) disconnect from repository.  Advanced -> git -> Disconnect repository
+log in as Pete from mac mini using passkey.  It might be available via Apple password app on laptop or phone.
+
+1) disconnect from repository.  Advanced -> git -> <3 dots> Disconnect from repository
 2) then it will give you a page where you can reconnect.  
     first choose wordchain as the repo to connect (not couch or other repos)
     then select the branch to deploy.  There is a pull-down now; no need to type or copy-paste the prod branch.

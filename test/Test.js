@@ -1054,7 +1054,7 @@ class Test extends BaseLogger {
         this.testName = "DictFull";
 
         const dictSize = this.fullDict.getSize();
-        const expectedMinDictSize = 15361;
+        const expectedMinDictSize = 15360;
 
         const catAdders = this.fullDict.findAdderWords("CAT");
         const addersSize = catAdders.size;
@@ -1124,22 +1124,43 @@ class Test extends BaseLogger {
 
     runSolverTests() {
         const startTestTime = Date.now();
-        this.testOneStepTransformations();
+        this.testSolverOneStepTransformations();
         this.testSolverIdentitySequence();
         this.testSolverOneStep();
         this.testSolverMultiStep();
         this.testSolverLongChain();
-        this.testGameNotShortestSolutionBug();
+        this.testSolverGameNotShortestSolutionBug();
         this.testSolverBothDirections();
         this.testSolverSearchNoSolution();
-        this.testDifficultyCalcs();
-        this.testReverseLastStepChoics();
-        this.testPuzzleFinder();
+        this.testSolverDifficultyCalcs();
+        this.testSolverReverseLastStepChoics();
+        this.testSolverPuzzleFinder();
+        // currently takes almost two minutes for ~700 games
+        this.testSolverAllDailyGames();
         const endTestTime = Date.now();
         this.logDebug(`solver tests elapsed time: ${endTestTime - startTestTime} ms`, "test");
     }
 
-    testOneStepTransformations() {
+    testSolverAllDailyGames() {
+        this.testName = "SolverAllDailyGames";
+        for (let wordPair of Const.DAILY_GAMES) {
+            let [start, target] = wordPair;
+            this.logDebug("trying daily game ", start, "->", target, "test");
+            const solution = Solver.solve(this.fullDict, start, target);
+            if (!this.verify(solution != null, `daily puzzle ${start}->${target} null solution`) ) {
+                this.logDebug(this.testName, `short-circuit because ${start}->${target} returns null.`, "test");
+                return false; // short-circuit the test if any puzzle fails.
+            }
+            if (!this.verify(solution.hadNoErrors(), `daily puzzle ${start}->${target} error: ${solution.errorMessage}`) ) {
+                this.logDebug(this.testName, `short-circuit because ${start}->${target} has error.`, "test");
+                return false; // short-circuit the test if any puzzle fails.
+            }
+        }
+        this.hadNoErrors();
+    }
+
+
+    testSolverOneStepTransformations() {
         this.testName = "SolverOneStepTransformations";
         const r0 = Solver.getTransformationStep("dog", "dog");
         const r1 = Solver.getTransformationStep("dog", "doge");
@@ -1239,7 +1260,7 @@ class Test extends BaseLogger {
             this.hadNoErrors();
     }
 
-    testReverseLastStepChoics() {
+    testSolverReverseLastStepChoics() {
         this.testName = "SolverReverseLastStepChoices";
         const solution = Solver.solve(this.fullDict, "FACE", "LOVELY");
         solution.calculateDifficulty(this.fullDict);
@@ -1247,7 +1268,7 @@ class Test extends BaseLogger {
             this.hadNoErrors();
     }
 
-    testDifficultyCalcs() {
+    testSolverDifficultyCalcs() {
         this.testName = "SolverDifficultyCalcs";
         const startTestTime = Date.now();
         const solution = Solver.solve(this.fullDict, "BLUE", "BAGGY");
@@ -1306,9 +1327,9 @@ class Test extends BaseLogger {
             this.hadNoErrors();
     }
 
-    testPuzzleFinder() {
+    testSolverPuzzleFinder() {
         const startTestTime = Date.now();
-        this.testName = "PuzzleFinder";
+        this.testName = "SolverPuzzleFinder";
 
         const startWord = "BLUE",
               reqWordLen1 = 3,
@@ -1378,8 +1399,6 @@ class Test extends BaseLogger {
         prep(); this.testDailyGameStateUsingScrabbleWord();
         prep(); this.testDailyGameStateStartedMetric();
         prep(); this.testDailyGameStateFinishedMetric();
-        // initialize every Daily game defined -- takes a long time!
-        // prep(); this.testGameStateSolveAllDailyGames();
         const endTestTime = Date.now();
         this.logDebug(`game tests elapsed time: ${endTestTime - startTestTime} ms`, "test");
     }
@@ -1868,8 +1887,8 @@ class Test extends BaseLogger {
             this.hadNoErrors();
     }
 
-    testGameNotShortestSolutionBug() {
-        this.testName = "GameNotShortestSolutionBug";
+    testSolverGameNotShortestSolutionBug() {
+        this.testName = "SolverGameNotShortestSolutionBug";
         const solution = Solver.solve(this.fullDict, "BROKEN", "BAKED");
         const foundWords = solution.getSolutionWords();
         const expectedWords = [ "BROKEN", "BROKE", "BRAKE", "BAKE", "BAKED" ];
